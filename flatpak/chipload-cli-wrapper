@@ -1,0 +1,4 @@
+#!/bin/sh
+# Official Chipload CLI entry point (unpacked from chipload-cli-*.tar.gz by
+# apply_extra). Exposes `chipload-cli mcp` for MCP clients and the full CLI.
+exec /app/extra/chipload-cli/bin/chipload "$@"

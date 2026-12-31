@@ -92,6 +92,45 @@ Workflow: slice in Chipload, export the G-code to the USB stick mounted under
 `/run/media`, then carry the stick to the CNC. No UGS, driver or serial access
 is needed in this Flatpak.
 
+## MCP (portable) — Chipload + OpenCode
+
+Le dépôt embarque aussi le **CLI officiel** `chipload-cli-<version>-linux-x86_64.tar.gz`
+(asset séparé de la release, épinglé lui aussi par SHA-256 dans le bloc
+`BEGIN MANAGED EXTRA-DATA`), installé comme `/app/bin/chipload-cli`. Ce CLI
+contient le **serveur MCP officiel Chipload** (`chipload mcp`, 182 outils :
+`inspect`, `new`, `import`, `plan`, `run`, `simulate`, `sheet`, etc.).
+
+- Depuis l'hôte (Claude Desktop, Codex, OpenCode CLI…) :
+  ```bash
+  flatpak run --user --command=chipload-cli io.github.chipload.Chipload mcp
+  ```
+- Depuis **OpenCode Flatpak** (V2, `mcp.servers`) :
+  ```json
+  {
+    "$schema": "https://opencode.ai/config.json",
+    "mcp": {
+      "servers": {
+        "chipload": {
+          "type": "local",
+          "command": [
+            "/usr/bin/flatpak-spawn",
+            "--host",
+            "/usr/bin/flatpak",
+            "run",
+            "--user",
+            "--command=chipload-cli",
+            "io.github.chipload.Chipload",
+            "mcp"
+          ]
+        }
+      }
+    }
+  }
+  ```
+  L'app graphique reste `flatpak run io.github.chipload.Chipload` (wrapper
+  `chipload`). Le CLI/MCP a les mêmes permissions fichiers que l'app
+  (Dossiers XDG + `/run/media`), sans réseau ni appareil USB.
+
 ## Verify what you install
 
 1. Read the manifest: `flatpak/io.github.chipload.Chipload.yml` (URL, SHA-256,

@@ -53,28 +53,29 @@ def main() -> int:
     tag = rel["tag_name"].lstrip("vV")
     version = tag
 
-    asset = None
-    for candidate in rel.get("assets", []):
-        if candidate["name"] == f"chipload-{version}-linux-x86_64.AppImage":
-            asset = candidate
-            break
-    if asset is None:
-        print(f"{rel['tag_name']} has no chipload-{version}-linux-x86_64.AppImage asset", file=sys.stderr)
-        return 1
+    def resolve_asset(name: str) -> tuple[str, int, str]:
+        asset = next((a for a in rel.get("assets", []) if a.get("name") == name), None)
+        if asset is None:
+            raise SystemExit(f"{rel['tag_name']} has no {name} asset")
+        url = asset["browser_download_url"]
+        size = int(asset["size"])
+        digest = asset.get("digest") or ""
+        if digest.startswith("sha256:"):
+            sha256 = digest.split(":", 1)[1]
+        else:
+            print(f"No GitHub asset digest for {name}; downloading it to hash it", file=sys.stderr)
+            h = hashlib.sha256()
+            req = urllib.request.Request(url, headers={"User-Agent": "chipload-flatpak-updater"})
+            with urllib.request.urlopen(req, timeout=900) as resp:
+                for chunk in iter(lambda: resp.read(1 << 20), b""):
+                    h.update(chunk)
+            sha256 = h.hexdigest()
+        return url, size, sha256
 
-    url = asset["browser_download_url"]
-    size = int(asset["size"])
-    digest = asset.get("digest") or ""
-    if digest.startswith("sha256:"):
-        sha256 = digest.split(":", 1)[1]
-    else:
-        print("No GitHub asset digest; downloading AppImage to hash it", file=sys.stderr)
-        h = hashlib.sha256()
-        req = urllib.request.Request(url, headers={"User-Agent": "chipload-flatpak-updater"})
-        with urllib.request.urlopen(req, timeout=900) as resp:
-            for chunk in iter(lambda: resp.read(1 << 20), b""):
-                h.update(chunk)
-        sha256 = h.hexdigest()
+    app_ref = f"chipload-{version}-linux-x86_64.AppImage"
+    cli_ref = f"chipload-cli-{version}-linux-x86_64.tar.gz"
+    url, size, sha256 = resolve_asset(app_ref)
+    cli_url, cli_size, cli_sha256 = resolve_asset(cli_ref)
 
     block = (
         "# BEGIN MANAGED EXTRA-DATA\n"
@@ -85,6 +86,13 @@ def main() -> int:
         f"        url: {url}\n"
         f"        sha256: {sha256}\n"
         f"        size: {size}\n"
+        "      - type: extra-data\n"
+        "        filename: chipload-cli.tar.gz\n"
+        "        only-arches:\n"
+        "          - x86_64\n"
+        f"        url: {cli_url}\n"
+        f"        sha256: {cli_sha256}\n"
+        f"        size: {cli_size}\n"
         "      # END MANAGED EXTRA-DATA"
     )
     text = MANIFEST.read_text()
