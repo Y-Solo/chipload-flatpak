@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.chipload.Chipload</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Chipload</name>
+  <summary>2.5D CAM for CNC routers and mills</summary>
+  <description>
+    <p>Chipload is a 2.5D CAM application for CNC routers and mills: draw or import DXF/SVG drawings, assign profile, pocket, V-carve, prism, chamfer, moulding, drilling and relief operations, preview the material removal in 3D, and export checked G-code for GRBL, LinuxCNC and Mach3/4 controllers.</p>
+    <p>Reliefs can be carved from STL models, grayscale depth-map images or inflated logos.</p>
+  </description>
+  <launchable type="desktop-id">io.github.chipload.Chipload.desktop</launchable>
+  <url type="homepage">https://github.com/chipload/chipload</url>
+  <url type="bugtracker">https://github.com/chipload/chipload/issues</url>
+  <developer id="io.github.chipload">
+    <name>Chipload contributors</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.45.1" date="2026-12-17"/>
+  </releases>
+  <provides>
+    <binary>chipload</binary>
+  </provides>
+</component>

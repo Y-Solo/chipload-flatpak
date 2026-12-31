@@ -1,0 +1,60 @@
+id: io.github.chipload.Chipload
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+command: chipload
+separate-locales: false
+# Hardened for local G-code generation only: no network, no USB/serial
+# devices, no access to the whole home. Models can be read and G-code written
+# in the common user folders and on a USB stick mounted under /run/media.
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --filesystem=xdg-desktop
+  - --filesystem=xdg-documents
+  - --filesystem=xdg-download
+  - --filesystem=xdg-music
+  - --filesystem=xdg-pictures
+  - --filesystem=xdg-public-share
+  - --filesystem=xdg-templates
+  - --filesystem=xdg-videos
+  - --filesystem=/run/media
+modules:
+  - name: chipload
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 chipload-wrapper /app/bin/chipload
+      - install -Dm644 io.github.chipload.Chipload.desktop /app/share/applications/io.github.chipload.Chipload.desktop
+      - install -Dm644 io.github.chipload.Chipload.metainfo.xml /app/share/metainfo/io.github.chipload.Chipload.metainfo.xml
+      - install -Dm644 io.github.chipload.Chipload.svg /app/share/icons/hicolor/scalable/apps/io.github.chipload.Chipload.svg
+    sources:
+      # Two-tool stack to unpack the AppImage offline with no libfuse.
+      - type: extra-data
+        filename: appimage-tools.tar.xz
+        only-arches:
+          - x86_64
+        url: https://github.com/flatpark/prebuilt/releases/download/appimage-tools-v3/appimage-tools-appimage-tools-v3-fd-26.08-x86_64.tar.xz
+        sha256: 2ad7847e871c2f7f24506ecf202ea971ab684aaa457e2f6a594f6bfac96f1297
+        size: 57508
+# BEGIN MANAGED EXTRA-DATA
+      - type: extra-data
+        filename: chipload.AppImage
+        only-arches:
+          - x86_64
+        url: https://github.com/chipload/chipload/releases/download/v0.45.1/chipload-0.45.1-linux-x86_64.AppImage
+        sha256: a044bc3de69fc07701eb4591c2858df412d3e23fa64c6e2084d4b45a30f292a3
+        size: 17836536
+      # END MANAGED EXTRA-DATA
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: chipload-wrapper
+      - type: file
+        path: io.github.chipload.Chipload.desktop
+      - type: file
+        path: io.github.chipload.Chipload.metainfo.xml
+      - type: file
+        path: io.github.chipload.Chipload.svg

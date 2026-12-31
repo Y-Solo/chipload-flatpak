@@ -1,0 +1,5 @@
+#!/bin/sh
+# Chipload AppImage entry point: prefer bundled libraries and start the GUI.
+HERE=/app/extra/chipload
+export LD_LIBRARY_PATH="$HERE/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$HERE/usr/bin/chipload-gui" "$@"
